@@ -3,7 +3,7 @@
   "private": true,
   "version": "0.0.1",
   "scripts": {
-    "dev": "docker compose up -d --wait && concurrently -n api,web -c blue,green --kill-others-on-fail \"pnpm --filter api dev\" \"pnpm --filter web dev\"",
+    "dev": "docker compose up -d --wait && concurrently -n api,web -c blue,green --kill-others-on-fail \"sh -c 'cd packages/api && node_modules/.bin/tsx watch --env-file=../../.env src/index.ts'\" \"sh -c 'cd packages/web && node_modules/.bin/vite'\"",
     "db:reset": "docker compose down -v && docker compose up -d --wait",
     "test": "cd packages/api && node_modules/.bin/vitest run",
     "build": "pnpm --filter shared build && pnpm --filter api build && pnpm --filter web build"
