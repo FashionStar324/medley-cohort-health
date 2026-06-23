@@ -3,12 +3,13 @@
   "private": true,
   "version": "0.0.1",
   "scripts": {
-    "dev:api": "pnpm --filter api dev",
-    "dev:web": "pnpm --filter web dev",
-    "build": "pnpm --filter shared build && pnpm --filter api build && pnpm --filter web build",
-    "test": "pnpm --filter api test && pnpm --filter web test"
+    "dev": "docker compose up -d --wait && concurrently -n api,web -c blue,green --kill-others-on-fail \"pnpm --filter api dev\" \"pnpm --filter web dev\"",
+    "db:reset": "docker compose down -v && docker compose up -d --wait",
+    "test": "cd packages/api && node_modules/.bin/vitest run",
+    "build": "pnpm --filter shared build && pnpm --filter api build && pnpm --filter web build"
   },
   "devDependencies": {
+    "concurrently": "^8.2.2",
     "typescript": "^5.4.5"
   }
 }
