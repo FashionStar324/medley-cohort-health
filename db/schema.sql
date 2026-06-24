@@ -94,6 +94,14 @@ CREATE TABLE IF NOT EXISTS participant_surveys (
   satisfaction_1on1                TEXT
 );
 
+-- Per-cohort thresholds for at-risk flagging; falls back to hardcoded defaults if absent
+CREATE TABLE IF NOT EXISTS cohort_health_config (
+  cohort_id                   UUID    PRIMARY KEY REFERENCES cohorts(id),
+  attendance_threshold        NUMERIC NOT NULL DEFAULT 0.75,
+  consecutive_unexcused_limit INT     NOT NULL DEFAULT 2,
+  partial_attendance_weight   NUMERIC NOT NULL DEFAULT 1.0
+);
+
 -- Coach surveys (midpoint + endpoint)
 -- Linked to cohort, not group: coach2 covers two groups with one response
 CREATE TABLE IF NOT EXISTS coach_surveys (

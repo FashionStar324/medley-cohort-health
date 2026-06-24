@@ -44,6 +44,26 @@ export async function getAttendanceForCohort(
   return map;
 }
 
+export async function upsertAttendanceRecord(
+  pool: Pool,
+  participantId: string,
+  sessionNum: number,
+  status: AttendanceStatus,
+  notes: string | null
+): Promise<void> {
+  await pool.query(
+    `INSERT INTO attendance (participant_id, session_id, status, notes)
+     SELECT $1, s.id, $3, $4
+     FROM sessions s
+     JOIN participants p ON p.id = $1
+     WHERE s.group_id = p.group_id AND s.session_num = $2
+     ON CONFLICT (participant_id, session_id) DO UPDATE SET
+       status = EXCLUDED.status,
+       notes  = EXCLUDED.notes`,
+    [participantId, sessionNum, status, notes]
+  );
+}
+
 export interface AttendanceMetrics {
   sessionsEligible: number;
   attended: number;

@@ -5,10 +5,11 @@ import { ParticipantTable } from './ParticipantTable.js';
 import { SurveySnapshot } from './SurveySnapshot.js';
 
 interface Props {
+  cohortId: string;
   group: GroupSnapshot;
 }
 
-export function GroupCard({ group }: Props) {
+export function GroupCard({ cohortId, group }: Props) {
   const [open, setOpen] = useState(true);
   const atRiskCount = group.participants.filter(p => p.atRisk).length;
 
@@ -44,7 +45,7 @@ export function GroupCard({ group }: Props) {
       {open && (
         <div className="px-5 pb-5 space-y-5">
           <SurveySnapshot group={group} />
-          <ParticipantTable participants={group.participants} />
+          <ParticipantTable cohortId={cohortId} participants={group.participants} />
         </div>
       )}
     </div>

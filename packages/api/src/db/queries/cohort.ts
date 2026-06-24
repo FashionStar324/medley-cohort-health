@@ -119,6 +119,44 @@ export async function getParticipantsForCohort(
   return rows;
 }
 
+export interface CohortConfigRow {
+  cohort_id: string;
+  attendance_threshold: string;
+  consecutive_unexcused_limit: number;
+  partial_attendance_weight: string;
+}
+
+export async function getCohortConfig(
+  pool: Pool,
+  cohortId: string
+): Promise<CohortConfigRow | null> {
+  const { rows } = await pool.query<CohortConfigRow>(
+    `SELECT cohort_id, attendance_threshold, consecutive_unexcused_limit, partial_attendance_weight
+     FROM cohort_health_config WHERE cohort_id = $1`,
+    [cohortId]
+  );
+  return rows[0] ?? null;
+}
+
+export async function upsertCohortConfig(
+  pool: Pool,
+  cohortId: string,
+  cfg: { attendanceThreshold: number; consecutiveUnexcusedLimit: number; partialAttendanceWeight: number }
+): Promise<CohortConfigRow> {
+  const { rows } = await pool.query<CohortConfigRow>(
+    `INSERT INTO cohort_health_config
+       (cohort_id, attendance_threshold, consecutive_unexcused_limit, partial_attendance_weight)
+     VALUES ($1, $2, $3, $4)
+     ON CONFLICT (cohort_id) DO UPDATE SET
+       attendance_threshold        = EXCLUDED.attendance_threshold,
+       consecutive_unexcused_limit = EXCLUDED.consecutive_unexcused_limit,
+       partial_attendance_weight   = EXCLUDED.partial_attendance_weight
+     RETURNING *`,
+    [cohortId, cfg.attendanceThreshold, cfg.consecutiveUnexcusedLimit, cfg.partialAttendanceWeight]
+  );
+  return rows[0];
+}
+
 export async function getCoachSurveysForCohort(
   pool: Pool,
   cohortId: string

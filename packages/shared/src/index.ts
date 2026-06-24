@@ -77,6 +77,12 @@ export interface GroupSnapshot {
   surveyCompletionRate: { midpoint: number; endpoint: number };
 }
 
+export interface CohortHealthConfig {
+  attendanceThreshold: number;
+  consecutiveUnexcusedLimit: number;
+  partialAttendanceWeight: number;
+}
+
 export interface CohortSnapshot {
   id: string;
   name: string;
@@ -89,4 +95,5 @@ export interface CohortSnapshot {
   overallAttendanceRate: number;
   atRiskCount: number;
   totalActiveParticipants: number;
+  config: CohortHealthConfig;
 }

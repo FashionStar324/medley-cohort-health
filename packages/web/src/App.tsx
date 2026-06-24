@@ -1,6 +1,7 @@
 import { useCohortSnapshot } from './hooks/useCohortSnapshot.js';
 import { CohortHeader } from './components/CohortHeader.js';
 import { GroupCard } from './components/GroupCard.js';
+import { ConfigPanel } from './components/ConfigPanel.js';
 
 // In a real app this would come from a URL param or a cohort selector
 const COHORT_ID = 'a0000000-0000-0000-0000-000000000001';
@@ -28,8 +29,9 @@ export default function App() {
     <div className="min-h-screen bg-gray-50 px-4 py-8">
       <div className="mx-auto max-w-6xl space-y-6">
         <CohortHeader cohort={data} />
+        <ConfigPanel cohortId={COHORT_ID} config={data.config} />
         {data.groups.map(g => (
-          <GroupCard key={g.id} group={g} />
+          <GroupCard key={g.id} cohortId={COHORT_ID} group={g} />
         ))}
       </div>
     </div>
