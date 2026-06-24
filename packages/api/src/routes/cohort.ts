@@ -49,6 +49,7 @@ export function cohortRouter(pool: Pool): Router {
   const router = Router();
 
   router.get('/:cohortId/snapshot', async (req, res) => {
+    try {
     const { cohortId } = req.params;
 
     const [cohortRow, groupRows, participantRows, attendanceMap, coachSurveyRows] =
@@ -121,10 +122,6 @@ export function cohortRouter(pool: Pool): Router {
         repeatThemes:        cs.repeat_themes,
       }));
 
-      const activeAndLeft = members.filter(p => p.status !== 'left_company' || p.midpointCompleted || p.endpointCompleted);
-      const midpointEligible = members.filter(p => p.status === 'active' || p.midpointCompleted);
-      const endpointEligible = members.filter(p => p.status === 'active' || p.endpointCompleted);
-
       return {
         id:                      g.id,
         name:                    g.name,
@@ -138,12 +135,12 @@ export function cohortRouter(pool: Pool): Router {
         midpointSatisfactionDist: satisfactionDist(members, 'midpoint'),
         endpointSatisfactionDist: satisfactionDist(members, 'endpoint'),
         surveyCompletionRate: {
-          midpoint: midpointEligible.length === 0
+          midpoint: members.length === 0
             ? 0
-            : members.filter(p => p.midpointCompleted).length / midpointEligible.length,
-          endpoint: endpointEligible.length === 0
+            : members.filter(p => p.midpointCompleted).length / members.length,
+          endpoint: members.length === 0
             ? 0
-            : members.filter(p => p.endpointCompleted).length / endpointEligible.length,
+            : members.filter(p => p.endpointCompleted).length / members.length,
         },
       };
     });
@@ -167,6 +164,10 @@ export function cohortRouter(pool: Pool): Router {
     };
 
     res.json(snapshot);
+    } catch (err) {
+      console.error('GET /snapshot error:', err);
+      res.status(500).json({ error: 'Internal server error' });
+    }
   });
 
   return router;
