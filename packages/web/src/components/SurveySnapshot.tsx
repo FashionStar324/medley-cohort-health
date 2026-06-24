@@ -1,13 +1,5 @@
 import type { GroupSnapshot } from '@medley/shared';
-
-const SAT_ORDER = ['Very satisfied', 'Satisfied', 'Neutral', 'Dissatisfied', 'Very dissatisfied'];
-const SAT_COLOURS: Record<string, string> = {
-  'Very satisfied':    'bg-green-500',
-  'Satisfied':         'bg-teal-400',
-  'Neutral':           'bg-gray-300',
-  'Dissatisfied':      'bg-orange-400',
-  'Very dissatisfied': 'bg-red-500',
-};
+import { SAT_ORDER, SAT_BAR_COLOURS } from '../lib/satisfaction';
 
 interface DistBarProps {
   dist: Record<string, number>;
@@ -34,7 +26,7 @@ function DistBar({ dist, label, completionRate }: DistBarProps) {
             return (
               <div
                 key={level}
-                className={`${SAT_COLOURS[level]} first:rounded-l-full last:rounded-r-full`}
+                className={`${SAT_BAR_COLOURS[level]} first:rounded-l-full last:rounded-r-full`}
                 style={{ width: `${pct}%` }}
                 title={`${level}: ${count}`}
               />
@@ -45,7 +37,7 @@ function DistBar({ dist, label, completionRate }: DistBarProps) {
       <div className="flex flex-wrap gap-2 mt-1">
         {SAT_ORDER.filter(l => dist[l]).map(l => (
           <span key={l} className="text-xs text-gray-500">
-            <span className={`inline-block w-2 h-2 rounded-full mr-0.5 ${SAT_COLOURS[l]}`} />
+            <span className={`inline-block w-2 h-2 rounded-full mr-0.5 ${SAT_BAR_COLOURS[l]}`} />
             {l}: {dist[l]}
           </span>
         ))}

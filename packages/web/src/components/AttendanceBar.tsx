@@ -1,13 +1,16 @@
+import { RISK_ATTENDANCE_THRESHOLD } from '../lib/constants';
+
 interface Props {
   rate: number;
 }
 
 export function AttendanceBar({ rate }: Props) {
   const pct = Math.round(rate * 100);
+  const threshold = Math.round(RISK_ATTENDANCE_THRESHOLD * 100);
   const colour =
-    pct >= 90 ? 'bg-green-500' :
-    pct >= 75 ? 'bg-yellow-400' :
-                'bg-red-500';
+    pct >= 90        ? 'bg-green-500' :
+    pct >= threshold ? 'bg-yellow-400' :
+                       'bg-red-500';
   return (
     <div className="flex items-center gap-2">
       <div className="w-24 h-2 rounded-full bg-gray-200 overflow-hidden">
