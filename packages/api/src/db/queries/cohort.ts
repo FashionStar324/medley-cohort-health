@@ -57,13 +57,14 @@ export async function getGroupsForCohort(
        g.cohort_id,
        g.name,
        g.timeslot,
-       c.email  AS coach_email,
-       c.name   AS coach_name,
-       c.id     AS coach_id
+       MIN(c.email) AS coach_email,
+       MIN(c.name)  AS coach_name,
+       MIN(c.id)    AS coach_id
      FROM groups g
      LEFT JOIN group_coaches gc ON gc.group_id = g.id
      LEFT JOIN coaches       c  ON c.id = gc.coach_id
      WHERE g.cohort_id = $1
+     GROUP BY g.id, g.cohort_id, g.name, g.timeslot
      ORDER BY g.name`,
     [cohortId]
   );
