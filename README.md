@@ -14,6 +14,9 @@ Internal dashboard for Cohort Managers to monitor participant engagement and ide
 # Install dependencies (--ignore-scripts avoids a pnpm 11 esbuild warning)
 pnpm install --ignore-scripts
 
+# Install Playwright browser (needed for E2E tests)
+node_modules/.bin/playwright install chromium
+
 # Copy env file (defaults match docker-compose)
 cp .env.example .env
 ```
@@ -35,6 +38,9 @@ This starts everything in one command:
 # Unit tests (no database needed)
 pnpm test
 
+# E2E tests (starts the full stack automatically if not already running)
+pnpm test:e2e
+
 # Manual API test
 curl http://localhost:3001/cohorts/a0000000-0000-0000-0000-000000000001/snapshot | jq .
 ```
@@ -44,6 +50,23 @@ curl http://localhost:3001/cohorts/a0000000-0000-0000-0000-000000000001/snapshot
 ```bash
 pnpm db:reset
 ```
+
+## Seeding from Excel
+
+The repo ships with an anonymised `db/seed.sql`. If you have a new cohort Excel export and want to regenerate it:
+
+```bash
+# Build the seeder image once
+docker compose build seeder
+
+# Run — writes a new db/seed.sql (all names/emails are anonymised)
+EXCEL_PATH=/path/to/cohort-data.xlsx pnpm db:seed
+
+# Reload the database with the new seed
+pnpm db:reset
+```
+
+The seeder reads five sheets from the Excel file (`Participant`, `Midpoint - Participant`, `Endpoint - Participant`, `Midpoint - Coach`, `Endpoint - Coach`) and replaces all names and email addresses with generic identifiers before writing `db/seed.sql`.
 
 ## Project structure
 

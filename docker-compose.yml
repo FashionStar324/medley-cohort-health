@@ -17,5 +17,13 @@ services:
       timeout: 5s
       retries: 10
 
+  seeder:
+    build:
+      context: ./scripts
+    volumes:
+      - ${EXCEL_PATH:-./scripts/excel_placeholder}:/app/excel.xlsx:ro
+      - ./db:/app/db
+    profiles: ["seed"]
+
 volumes:
   pgdata:

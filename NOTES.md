@@ -89,7 +89,7 @@ These are product decisions surfaced as named constants in `routes/cohort.ts`. T
 - **Configurable thresholds:** Move `RISK_ATTENDANCE_THRESHOLD` and `RISK_CONSECUTIVE_UNEXCUSED` to a `cohort_health_config` table. Different clients may have different norms (a cohort during a merger needs different thresholds than a stable-company cohort).
 - **Session-by-session attendance chart:** A sparkline per participant showing the sequence of attended/missed/excused would let a manager see trajectory at a glance. Recharts is already in the frontend dependency tree.
 - **Alert subscriptions:** Email or Slack notification when a participant crosses the at-risk threshold, so managers don't need to check the dashboard proactively.
-- **E2E tests:** Playwright golden path — verify the snapshot renders with expected at-risk count for a known cohort ID.
+- ~~**E2E tests:** Playwright golden path~~ — done: 6 Playwright tests cover aggregate stats, group at-risk counts, status labels, and the status_changed_at date cutoff.
 - **Auth:** The API is currently open. In production, the snapshot endpoint should be scoped to the Cohort Manager's assigned cohorts.
 
 ### What I'd still want to clarify
@@ -97,6 +97,7 @@ These are product decisions surfaced as named constants in `routes/cohort.ts`. T
 - The "Overall Satisfaction Rollup" in the participant sheet doesn't always match the raw Likert scores. Is it a pre-computed aggregate or a direct answer to one overall question? I used the direct `overall_satisfaction` field from the survey records, but if it's pre-computed, I'd need the rollup formula to make the two consistent.
 - Whether Medley tracks session cancellations explicitly (currently I have no `cancelled` records in the seed, but the attendance status enum includes it). A cancelled session should almost certainly be excluded from the denominator.
 - How the snapshot should behave for a cohort that is mid-program (sessions 1–4 completed, 5–8 pending). Currently the denominator is all sessions with an attendance record, which works — but I'd want to confirm whether "pending" sessions should show as blank or be excluded from the rate.
+- Whether `pg`'s default type parsing for `DATE` columns is intentional in this codebase. By default, node-postgres returns `DATE` columns as JavaScript `Date` objects (not strings), identical to `TIMESTAMPTZ`. This bit the `status_changed_at` cutoff comparison — both the session date and the cutoff date needed `::text` casts in SQL to produce comparable plain strings. Worth an explicit `pg.types.setTypeParser` call in `db/client.ts` to make this predictable rather than relying on SQL casts scattered across queries.
 
 ### Where I used AI tooling
 

@@ -8,4 +8,10 @@ export default defineConfig({
     headless: true,
   },
   reporter: 'list',
+  webServer: {
+    command: 'pnpm dev',
+    url: 'http://localhost:3000',
+    timeout: 60_000,
+    reuseExistingServer: true,
+  },
 });
