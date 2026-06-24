@@ -43,10 +43,11 @@ export function CohortHeader({ cohort }: Props) {
 }
 
 function Stat({ label, value, highlight = false }: { label: string; value: number; highlight?: boolean }) {
+  const testId = `stat-${label.toLowerCase().replace(/\s+/g, '-')}`;
   return (
     <div>
       <div className="text-xs font-medium uppercase tracking-wide text-gray-500">{label}</div>
-      <div className={`mt-1 text-2xl font-bold ${highlight ? 'text-red-600' : 'text-gray-900'}`}>
+      <div data-testid={testId} className={`mt-1 text-2xl font-bold ${highlight ? 'text-red-600' : 'text-gray-900'}`}>
         {value}
       </div>
     </div>
