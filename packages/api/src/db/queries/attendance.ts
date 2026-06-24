@@ -21,7 +21,7 @@ export async function getAttendanceForCohort(
     `SELECT
        a.participant_id,
        s.session_num,
-       s.scheduled_at,
+       s.scheduled_at::date::text AS scheduled_at,
        a.status
      FROM attendance a
      JOIN sessions s ON s.id = a.session_id
@@ -73,6 +73,7 @@ export function computeAttendanceMetrics(
   partialWeight: number = 1.0
 ): AttendanceMetrics {
   const eligible = records.filter(r => {
+    if (r.status === 'cancelled') return false;
     if (statusChangedAt) {
       return r.scheduledAt <= statusChangedAt;
     }
