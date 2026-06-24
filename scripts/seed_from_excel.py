@@ -14,6 +14,7 @@ Usage (direct):
 """
 
 import argparse
+import re
 import sys
 from datetime import datetime, timedelta
 from pathlib import Path
@@ -267,7 +268,6 @@ def main() -> None:
 
     # Cohort name = common prefix of sorted group names, trimmed at the last separator
     def common_prefix(names: list[str]) -> str:
-        import re
         if not names:
             return "Cohort"
         prefix = names[0]
@@ -416,15 +416,20 @@ def main() -> None:
             if snum > total:
                 break
             db_att = ATT_MAP.get(tok)
+            note: str | None = None
             if db_att is None:
-                print(f"WARNING: unknown attendance token {tok!r} for {p['anon_email']}", file=sys.stderr)
-                db_att = "unexcused"
+                if re.search(r'\barrived\b.{0,30}\blate\b', tok, re.IGNORECASE):
+                    db_att = "partially_attended"
+                else:
+                    print(f"WARNING: unknown attendance token {tok!r} for {p['anon_email']}", file=sys.stderr)
+                    db_att = "unexcused"
+                note = tok
             att_n += 1
             sid = esc(session_uuid(gi, snum))
-            att_vals.append(f"  ({esc(attendance_uuid(att_n))}, {pid}, {sid}, '{db_att}')")
+            att_vals.append(f"  ({esc(attendance_uuid(att_n))}, {pid}, {sid}, '{db_att}', {esc(note)})")
     out += [
         "-- Attendance records",
-        "INSERT INTO attendance (id, participant_id, session_id, status) VALUES",
+        "INSERT INTO attendance (id, participant_id, session_id, status, notes) VALUES",
         ",\n".join(att_vals) + ";",
         "",
     ]
