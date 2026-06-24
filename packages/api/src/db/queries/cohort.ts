@@ -84,7 +84,7 @@ export async function getParticipantsForCohort(
        p.role,
        p.department,
        p.status,
-       p.status_changed_at,
+       p.status_changed_at::text AS status_changed_at,
        p.group_id,
        -- survey completion: at least one submitted row per stage
        EXISTS (
