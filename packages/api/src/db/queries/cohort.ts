@@ -59,7 +59,7 @@ export async function getGroupsForCohort(
        g.timeslot,
        MIN(c.email) AS coach_email,
        MIN(c.name)  AS coach_name,
-       MIN(c.id)    AS coach_id
+       MIN(c.id::text) AS coach_id
      FROM groups g
      LEFT JOIN group_coaches gc ON gc.group_id = g.id
      LEFT JOIN coaches       c  ON c.id = gc.coach_id
