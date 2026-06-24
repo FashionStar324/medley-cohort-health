@@ -11,8 +11,8 @@ Internal dashboard for Cohort Managers to monitor participant engagement and ide
 ## Setup
 
 ```bash
-# Install dependencies (--ignore-scripts avoids a pnpm 11 esbuild warning)
-pnpm install --ignore-scripts
+# Install dependencies
+pnpm install
 
 # Install Playwright browser (needed for E2E tests)
 node_modules/.bin/playwright install chromium
