@@ -44,24 +44,29 @@ export async function getAttendanceForCohort(
   return map;
 }
 
+// Returns true if the record was written, false if participantId/sessionNum/cohortId didn't match.
 export async function upsertAttendanceRecord(
   pool: Pool,
+  cohortId: string,
   participantId: string,
   sessionNum: number,
   status: AttendanceStatus,
   notes: string | null
-): Promise<void> {
-  await pool.query(
+): Promise<boolean> {
+  const { rows } = await pool.query<{ id: string }>(
     `INSERT INTO attendance (participant_id, session_id, status, notes)
      SELECT $1, s.id, $3, $4
      FROM sessions s
      JOIN participants p ON p.id = $1
+     JOIN groups      g ON g.id = s.group_id AND g.cohort_id = $5
      WHERE s.group_id = p.group_id AND s.session_num = $2
      ON CONFLICT (participant_id, session_id) DO UPDATE SET
        status = EXCLUDED.status,
-       notes  = EXCLUDED.notes`,
-    [participantId, sessionNum, status, notes]
+       notes  = EXCLUDED.notes
+     RETURNING id`,
+    [participantId, sessionNum, status, notes, cohortId]
   );
+  return rows.length > 0;
 }
 
 export interface AttendanceMetrics {
@@ -122,7 +127,12 @@ export function computeAttendanceMetrics(
     ? 0
     : effectiveAttended / sessionsEligible;
 
-  // Count consecutive unexcused from the most recent session backward
+  // Count consecutive unexcused from the most recent session backward.
+  // Cancelled sessions are excluded from `eligible` before this loop,
+  // so a cancelled session between two unexcused sessions makes them
+  // appear consecutive. This is intentional: if the scheduled session
+  // was cancelled the participant had no obligation to attend, so it
+  // does not break or reset an unexcused streak.
   const sorted = [...eligible].sort((a, b) =>
     b.sessionNum - a.sessionNum
   );

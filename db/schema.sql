@@ -98,7 +98,7 @@ CREATE TABLE IF NOT EXISTS participant_surveys (
 CREATE TABLE IF NOT EXISTS cohort_health_config (
   cohort_id                   UUID    PRIMARY KEY REFERENCES cohorts(id),
   attendance_threshold        NUMERIC NOT NULL DEFAULT 0.75,
-  consecutive_unexcused_limit INT     NOT NULL DEFAULT 2,
+  consecutive_unexcused_limit INT     NOT NULL DEFAULT 2 CHECK (consecutive_unexcused_limit >= 1),
   partial_attendance_weight   NUMERIC NOT NULL DEFAULT 1.0
 );
 

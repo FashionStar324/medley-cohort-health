@@ -38,9 +38,10 @@ const ATTENDANCE_STATUS_STYLES: Record<AttendanceStatus, string> = {
 interface Props {
   cohortId: string;
   participants: ParticipantSnapshot[];
+  attendanceThreshold?: number;
 }
 
-export function ParticipantTable({ cohortId, participants }: Props) {
+export function ParticipantTable({ cohortId, participants, attendanceThreshold }: Props) {
   const [expanded, setExpanded] = useState<Set<string>>(new Set());
   const { mutate: updateAttendance, isPending } = useUpdateAttendance();
 
@@ -95,7 +96,7 @@ export function ParticipantTable({ cohortId, participants }: Props) {
                   </span>
                 </td>
                 <td className="px-4 py-2">
-                  <AttendanceBar rate={p.attendanceRate} />
+                  <AttendanceBar rate={p.attendanceRate} threshold={attendanceThreshold} />
                   <div className="text-xs text-gray-400">
                     {p.attended + p.partiallyAttended}/{p.sessionsEligible} sessions
                   </div>

@@ -7,9 +7,10 @@ import { SurveySnapshot } from './SurveySnapshot.js';
 interface Props {
   cohortId: string;
   group: GroupSnapshot;
+  attendanceThreshold?: number;
 }
 
-export function GroupCard({ cohortId, group }: Props) {
+export function GroupCard({ cohortId, group, attendanceThreshold }: Props) {
   const [open, setOpen] = useState(true);
   const atRiskCount = group.participants.filter(p => p.atRisk).length;
 
@@ -36,7 +37,7 @@ export function GroupCard({ cohortId, group }: Props) {
           )}
           <div className="flex items-center gap-2">
             <span className="text-xs text-gray-500">Group attendance</span>
-            <AttendanceBar rate={group.groupAttendanceRate} />
+            <AttendanceBar rate={group.groupAttendanceRate} threshold={attendanceThreshold} />
           </div>
           <span className="text-gray-400">{open ? '▲' : '▼'}</span>
         </div>
@@ -45,7 +46,7 @@ export function GroupCard({ cohortId, group }: Props) {
       {open && (
         <div className="px-5 pb-5 space-y-5">
           <SurveySnapshot group={group} />
-          <ParticipantTable cohortId={cohortId} participants={group.participants} />
+          <ParticipantTable cohortId={cohortId} participants={group.participants} attendanceThreshold={attendanceThreshold} />
         </div>
       )}
     </div>

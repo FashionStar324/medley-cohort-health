@@ -214,13 +214,17 @@ export function cohortRouter(pool: Pool): Router {
       res.json(resolveConfig(row));
     } catch (err) {
       console.error('PUT /config error:', err);
+      if ((err as { code?: string }).code === '23503') {
+        res.status(404).json({ error: 'Cohort not found' });
+        return;
+      }
       res.status(500).json({ error: 'Internal server error' });
     }
   });
 
   router.put('/:cohortId/participants/:participantId/sessions/:sessionNum/attendance', async (req, res) => {
     try {
-      const { participantId, sessionNum } = req.params;
+      const { cohortId, participantId, sessionNum } = req.params;
       const { status, notes } = req.body as { status: AttendanceStatus; notes?: string };
 
       if (!VALID_STATUSES.has(status)) {
@@ -228,7 +232,11 @@ export function cohortRouter(pool: Pool): Router {
         return;
       }
 
-      await upsertAttendanceRecord(pool, participantId, Number(sessionNum), status, notes ?? null);
+      const found = await upsertAttendanceRecord(pool, cohortId, participantId, Number(sessionNum), status, notes ?? null);
+      if (!found) {
+        res.status(404).json({ error: 'Participant or session not found in this cohort' });
+        return;
+      }
       res.json({ ok: true });
     } catch (err) {
       console.error('PUT attendance error:', err);

@@ -10,12 +10,18 @@ interface Props {
 export function ConfigPanel({ cohortId, config }: Props) {
   const [open, setOpen] = useState(false);
   const [local, setLocal] = useState(config);
+  const [saveError, setSaveError] = useState<string | null>(null);
   const { mutate, isPending } = useUpdateConfig(cohortId);
 
-  useEffect(() => { setLocal(config); }, [config]);
+  // Only sync from server when the panel is closed — avoids clobbering in-progress edits
+  useEffect(() => { if (!open) setLocal(config); }, [config, open]);
 
   function handleSave() {
-    mutate(local, { onSuccess: () => setOpen(false) });
+    setSaveError(null);
+    mutate(local, {
+      onSuccess: () => setOpen(false),
+      onError: () => setSaveError('Failed to save. Check that all values are valid.'),
+    });
   }
 
   return (
@@ -68,6 +74,10 @@ export function ConfigPanel({ cohortId, config }: Props) {
             />
             <span className="text-xs text-gray-400">0 = not counted, 1 = fully counted</span>
           </label>
+
+          {saveError && (
+            <p className="text-xs text-red-600">{saveError}</p>
+          )}
 
           <div className="flex gap-2 pt-1">
             <button

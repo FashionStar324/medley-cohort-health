@@ -31,7 +31,7 @@ export default function App() {
         <CohortHeader cohort={data} />
         <ConfigPanel cohortId={COHORT_ID} config={data.config} />
         {data.groups.map(g => (
-          <GroupCard key={g.id} cohortId={COHORT_ID} group={g} />
+          <GroupCard key={g.id} cohortId={COHORT_ID} group={g} attendanceThreshold={data.config.attendanceThreshold} />
         ))}
       </div>
     </div>
